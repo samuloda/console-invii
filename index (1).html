@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Console invii</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23d71920'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --fog:#e4e9ed; --ink:#12202f; --sign:#ffffff; --mute:#4f5d69; --soft:#c5cfd7;
+  --red:#d71920; --green:#0b7a45; --green-d:#075c33; --yellow:#ffcc00; --lilac:#7b4aa0;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--fog);color:var(--ink);font:400 1.05rem/1.5 Archivo,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-variant-numeric:tabular-nums}
+button,a,input{font:inherit;color:inherit}
+.wrap{max-width:75rem;margin:0 auto;padding:1rem 1rem 4rem}
+
+.bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.4rem 1rem;padding:.2rem 0 1rem;color:var(--mute);font-size:.95rem}
+.bar .st{display:flex;align-items:center;gap:.6rem}
+.dot{width:.7rem;height:.7rem;border-radius:50%;background:var(--green);flex:none}
+.dot.off{background:var(--red)}
+.bar a,.linkbtn{color:var(--ink);font-weight:600;text-decoration:underline;text-underline-offset:3px;background:none;border:0;padding:.3rem .2rem;cursor:pointer}
+
+.layout{display:grid;gap:0 2.5rem;grid-template-columns:minmax(0,1fr);grid-template-areas:"main" "side"}
+main{grid-area:main;min-width:0}
+aside{grid-area:side;min-width:0}
+@media (min-width:62rem){
+  .layout{grid-template-columns:minmax(0,1fr) 19rem;grid-template-areas:"main side"}
+  aside .sticky{position:sticky;top:1rem}
+}
+
+/* cartello principale */
+.sign{display:grid;grid-template-columns:auto minmax(0,1fr);gap:.9rem 1.2rem;background:var(--sign);border:3px solid var(--ink);border-radius:10px;padding:1.2rem 1.2rem 1.3rem}
+.bul{width:3.4rem;height:3.4rem;border-radius:50%;display:grid;place-items:center;font-weight:800;font-stretch:112%;font-size:1.6rem;line-height:1;background:var(--red);color:#fff}
+.bul.y{background:var(--yellow);color:var(--ink)}
+.bul.g{background:var(--green)}
+.sign h1{margin:0;align-self:center;font-weight:800;font-stretch:125%;font-size:clamp(1.5rem,4.2vw,2.6rem);line-height:1.06;letter-spacing:-.01em;overflow-wrap:anywhere}
+.meta{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:.4rem 1rem;color:var(--mute)}
+.meta .ph{color:var(--ink);font-weight:600}
+.tag{display:inline-block;padding:.05rem .7rem;border-radius:999px;font-weight:700;font-size:.9rem;background:var(--ink);color:#fff;white-space:nowrap}
+.tag.red{background:var(--red)}
+.tag.y{background:var(--yellow);color:var(--ink)}
+.tag.l{background:var(--lilac)}
+.tag.g{background:var(--green)}
+.msg{grid-column:1/-1;margin:.2rem 0 0;padding:.1rem 0 .1rem 1rem;border-left:5px solid var(--ink);white-space:pre-wrap;overflow-wrap:anywhere;font-size:1rem}
+.hint{grid-column:1/-1;margin:0;color:var(--mute)}
+.hint b{color:var(--ink)}
+.act{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:.6rem}
+.btn{min-height:48px;padding:0 1.15rem;border:3px solid var(--ink);border-radius:8px;background:var(--sign);color:var(--ink);font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;line-height:1}
+.btn:hover{background:var(--ink);color:#fff}
+.btn.go{background:var(--green);border-color:var(--green);color:#fff}
+.btn.go:hover{background:var(--green-d);border-color:var(--green-d)}
+.btn.s{min-height:44px;padding:0 .9rem;border-width:2px}
+.btn:focus-visible,.linkbtn:focus-visible,summary:focus-visible,.bar a:focus-visible,input:focus-visible{outline:3px solid var(--yellow);outline-offset:2px;box-shadow:0 0 0 6px var(--ink)}
+
+.sum{margin:1rem 0 0;font-size:1.05rem}
+.sum b{font-weight:800}
+
+/* sezioni stile segnaletica */
+.strip{display:flex;align-items:center;gap:.7rem;margin:2.2rem 0 .3rem;padding-bottom:.45rem;border-bottom:3px solid var(--ink)}
+.strip h2{margin:0;font-weight:800;font-stretch:112%;font-size:1.15rem;line-height:1.2}
+.strip .bul{width:1.9rem;height:1.9rem;font-size:.95rem;flex:none}
+.bul.l{background:var(--lilac)}
+.bul.k{background:var(--ink)}
+.strip .note{margin-left:auto;color:var(--mute);font-size:.9rem;text-align:right}
+
+/* righe */
+.row{display:grid;grid-template-columns:minmax(0,1fr);gap:.5rem 1rem;padding:.85rem 0;border-bottom:1px solid var(--soft)}
+.who{display:flex;flex-wrap:wrap;align-items:baseline;gap:.1rem .9rem;min-width:0}
+.who strong{font-weight:700;overflow-wrap:anywhere}
+.who .ph{color:var(--mute)}
+.who .tp{color:var(--mute);font-size:.92rem}
+.row .acts{display:flex;flex-wrap:wrap;gap:.5rem}
+.row details{grid-column:1/-1}
+details summary{cursor:pointer;color:var(--ink);font-weight:600;font-size:.95rem;text-decoration:underline;text-underline-offset:3px;width:max-content;padding:.2rem 0}
+details pre{margin:.4rem 0 0;padding:.1rem 0 .1rem 1rem;border-left:5px solid var(--soft);font:inherit;font-size:.98rem;white-space:pre-wrap;overflow-wrap:anywhere}
+@media (min-width:44rem){
+  .row{grid-template-columns:minmax(0,1fr) auto;align-items:center}
+}
+.row .what{grid-column:1/-1;color:var(--mute);margin:0;font-size:.95rem}
+.more{margin:.8rem 0 0}
+
+/* agenda */
+.days{margin:0;padding:0;list-style:none}
+.days li{display:grid;grid-template-columns:6.4rem minmax(0,1fr);gap:.8rem;padding:.6rem 0;border-bottom:1px solid var(--soft)}
+.days .d{font-weight:800;font-stretch:108%;text-transform:none}
+.days .pj{color:var(--mute)}
+.empty{color:var(--mute);margin:.8rem 0}
+
+.foot{margin:2.6rem 0 0;color:var(--mute);font-size:.95rem}
+.foot p{margin:.3rem 0}
+.how{margin:1.2rem 0 0}
+.how ol{margin:.5rem 0 0;padding-left:1.3rem}
+.how li{margin:.25rem 0}
+.wait details{margin:.2rem 0}
+.wait .ln{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.2rem 1rem;padding:.35rem 0;border-bottom:1px solid var(--soft);font-size:.97rem}
+.wait .ln span:last-child{color:var(--mute)}
+
+/* collegamento al foglio */
+.setup{max-width:42rem;margin:2rem auto 0}
+.setup h1{font-weight:800;font-stretch:125%;font-size:clamp(1.5rem,5vw,2.3rem);line-height:1.08;margin:0 0 1rem}
+.setup ol{padding-left:1.3rem}
+.setup li{margin:.5rem 0}
+.setup form{display:flex;flex-wrap:wrap;gap:.6rem;margin:1.2rem 0 .4rem}
+.setup input{flex:1 1 18rem;min-height:48px;padding:0 .8rem;border:3px solid var(--ink);border-radius:8px;background:var(--sign)}
+.err{color:var(--red);font-weight:600;margin:.4rem 0}
+.banner{margin:0 0 1rem;padding:.7rem 1rem;border:3px solid var(--red);border-radius:8px;background:var(--sign);font-weight:600}
+
+@media (max-width:30rem){
+  .sign{padding:1rem}
+  .bul{width:2.8rem;height:2.8rem;font-size:1.35rem}
+  .strip .note{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"><noscript>Questa pagina ha bisogno di JavaScript.</noscript></div>
+<div class="sr" id="live" aria-live="polite" style="position:absolute;left:-9999px"></div>
+<script>
+(function(){
+"use strict";
+
+/* ---- Impostazioni ----
+   csv: link "Pubblica sul web" del foglio, in formato CSV.
+   sheet: link normale del foglio (facoltativo, serve al bottone "Apri il foglio").
+   Se li lasci vuoti, la pagina te li chiede al primo avvio e li ricorda in questo browser. */
+var CONFIG={csv:"",sheet:""};
+var DEMO_BARBERIA="https://samuloda.github.io/demo-barberia/";
+var DEMO_UNGHIE="https://samuloda.github.io/demo-unghie/";
+var CHUNK=5;
+var REFRESH_MS=60000;
+
+var K={csv:"wa-console-csv",sheet:"wa-console-sheet",last:"wa-console-last",sent:"wa-console-sent"};
+function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function lsDel(k){try{localStorage.removeItem(k)}catch(e){}}
+
+function h(t,a,kids){
+  var e=document.createElement(t);
+  if(a)for(var n in a){var v=a[n];if(v==null||v===false)continue;
+    if(n==="class")e.className=v;else if(n==="text")e.textContent=v;
+    else if(n.slice(0,2)==="on")e.addEventListener(n.slice(2),v);
+    else e.setAttribute(n,v===true?"":v)}
+  (kids||[]).forEach(function(c){if(c==null||c===false)return;e.appendChild(typeof c==="string"?document.createTextNode(c):c)});
+  return e;
+}
+function norm(s){return String(s==null?"":s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/\s+/g," ").trim()}
+function p2(n){return (n<10?"0":"")+n}
+
+/* ---- CSV ---- */
+function parseCSV(t){
+  var rows=[],row=[],f="",q=false,i=0,c;
+  t=t.replace(/^\uFEFF/,"");
+  for(;i<t.length;i++){c=t.charAt(i);
+    if(q){if(c==='"'){if(t.charAt(i+1)==='"'){f+='"';i++}else q=false}else f+=c}
+    else if(c==='"')q=true;
+    else if(c===","){row.push(f);f=""}
+    else if(c==="\n"||c==="\r"){if(c==="\r"&&t.charAt(i+1)==="\n")i++;row.push(f);f="";rows.push(row);row=[]}
+    else f+=c}
+  if(f!==""||row.length){row.push(f);rows.push(row)}
+  return rows;
+}
+function pd(s){
+  s=String(s||"").trim();var m;
+  if((m=s.match(/^(\d{4})-(\d{2})-(\d{2})/)))return m[1]+"-"+m[2]+"-"+m[3];
+  if((m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})$/))){var y=m[3].length===2?"20"+m[3]:m[3];return y+"-"+p2(+m[2])+"-"+p2(+m[1])}
+  return null;
+}
+function toItems(text){
+  var t=parseCSV(text);if(!t.length)return[];
+  var hd=t[0].map(norm);
+  function find(re,fb){for(var i=0;i<hd.length;i++)if(re.test(hd[i]))return i;return fb}
+  var ix={nm:find(/^attivit/,0),tel:find(/^telefon/,1),st:find(/^stato/,2),so:find(/^sollecit/,3),ch:find(/^chiusur/,4),gr:find(/^messagg/,5),ti:find(/^tipo/,6),de:find(/^demo/,7)};
+  var out=[];
+  for(var i=1;i<t.length;i++){
+    var r=t[i],name=(r[ix.nm]||"").trim();if(!name)continue;
+    out.push({name:name,phone:(r[ix.tel]||"").trim(),stato:norm(r[ix.st]),statoRaw:(r[ix.st]||"").trim(),
+      soll:pd(r[ix.so]),chius:pd(r[ix.ch]),grp:norm(r[ix.gr]),tipo:(r[ix.ti]||"").trim(),demo:norm(r[ix.de])==="si"});
+  }
+  return out;
+}
+
+/* ---- date ---- */
+function todayISO(){return new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Rome",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date())}
+function dts(iso){return Date.parse(iso+"T12:00:00Z")}
+function daysBetween(a,b){return Math.round((dts(b)-dts(a))/864e5)}
+function fmtLong(iso){return new Date(dts(iso)).toLocaleDateString("it-IT",{weekday:"long",day:"numeric",month:"long",timeZone:"UTC"})}
+function fmtShort(iso){return new Date(dts(iso)).toLocaleDateString("it-IT",{weekday:"short",day:"numeric",month:"short",timeZone:"UTC"})}
+
+/* ---- tipi di attività e testi ---- */
+function seg(r){
+  if(r.grp==="blackline"||r.grp==="mail"||r.grp.indexOf("bar e ")===0)return null;
+  var t=norm(r.tipo);
+  if(/barbier|parrucc|acconc/.test(t))return"b";
+  if(/unghie|estetic|nail/.test(t))return"n";
+  if(/tatu|tattoo/.test(t))return"t";
+  if(r.grp==="barbieri")return"b";
+  return null;
+}
+var SEGNAME={b:"Barbieri e parrucchieri",n:"Unghie ed estetica",t:"Tatuatori"};
+function textFor(r,step){
+  var s=seg(r);if(!s)return null;
+  var n=r.name;
+  if(step==="primo"){
+    if(s==="b")return"Ciao, sono Samuele. Nella scheda Google di "+n+" non ho trovato un sito web. Ho preparato un sito di esempio per barberie, con listino, orari, mappa e prenotazione su WhatsApp: "+DEMO_BARBERIA+"\n\nSe ti piace, posso prepararti una bozza con i dati della tua barberia, senza impegno. Ti va?";
+    if(s==="n")return"Ciao, sono Samuele. Nella scheda Google di "+n+" non ho trovato un sito web. Ho preparato un sito di esempio per nail studio e centri estetici: si può comporre il set di unghie e prenotare da telefono. Eccolo: "+DEMO_UNGHIE+"\n\nSe ti piace, posso prepararti una bozza con i dati del tuo studio, senza impegno. Ti va?";
+    return"Ciao, sono Samuele. Nella scheda Google di "+n+" non ho trovato un sito web. Realizzo siti per attività locali, con i lavori in primo piano, orari, mappa e richiesta di appuntamento su WhatsApp.\n\nSe ti interessa, posso prepararti una bozza con il tuo nome e i tuoi lavori, senza impegno. Ti va?";
+  }
+  if(step==="sollecito"){
+    if(r.demo){
+      var what=s==="t"?"qualche foto dei tuoi lavori":(s==="n"?"tre foto dello studio":"tre foto del locale");
+      return"Ciao, sono Samuele, ti ho scritto qualche giorno fa per il sito di "+n.replace(/\.+$/,"")+". Per preparare la bozza mi bastano "+what+" e gli orari: indirizzo e numero li prendo dalla tua scheda Google.\n\nVuoi che la prepari? Non ti impegna a niente.";
+    }
+    if(s==="b")return"Ciao, sono Samuele, ti ho scritto qualche giorno fa per i siti web. Ho preparato un sito di esempio per barberie, con listino, orari, mappa e prenotazione su WhatsApp. Lo trovi qui, aprilo da telefono: "+DEMO_BARBERIA+"\n\nVuoi che ti prepari una bozza con il nome e i dati della tua barberia? Non ti impegna a niente.";
+    if(s==="n")return"Ciao, sono Samuele, ti ho scritto qualche giorno fa per i siti web. Ho preparato un sito di esempio per nail studio e centri estetici, dove si compone il set di unghie e si prenota da telefono: "+DEMO_UNGHIE+"\n\nVuoi che ti prepari una bozza con i dati del tuo studio? Non ti impegna a niente.";
+    return"Ciao, sono Samuele, ti ho scritto qualche giorno fa per i siti web. Per prepararti una bozza mi basta il tuo profilo Instagram o qualche foto dei tuoi lavori: ci metto i lavori, gli orari e la richiesta di appuntamento su WhatsApp.\n\nVuoi che la prepari? Non ti impegna a niente.";
+  }
+  if(step==="chiusura"){
+    if(s==="b")return"Ciao, ultimo messaggio da parte mia, poi non ti disturbo più. Il sito di esempio resta qui: "+DEMO_BARBERIA+"\n\nSe a inizio anno ti serve un sito per la barberia, scrivimi e ti preparo una bozza. Buon anno, Samuele.";
+    if(s==="n")return"Ciao, ultimo messaggio da parte mia, poi non ti disturbo più. Il sito di esempio resta qui: "+DEMO_UNGHIE+"\n\nSe a inizio anno ti serve un sito per lo studio, scrivimi e ti preparo una bozza. Buon anno, Samuele.";
+    return"Ciao, ultimo messaggio da parte mia, poi non ti disturbo più.\n\nSe a inizio anno ti serve un sito per lo studio, scrivimi e ti preparo una bozza. Buon anno, Samuele.";
+  }
+  return null;
+}
+function waNumber(ph){
+  var d=String(ph||"").replace(/\D/g,"");
+  if(/@/.test(ph)||d.length<9)return null;
+  if(d.indexOf("39")===0&&d.length>=11)return d;
+  return"39"+d;
+}
+function waLink(r,text){
+  var n=waNumber(r.phone);if(!n)return null;
+  return"https://wa.me/"+n+(text?"?text="+encodeURIComponent(text):"");
+}
+
+/* ---- prossimo passo per ogni riga ---- */
+var STEP={
+  rispondi:{pri:0,tag:"Ha risposto",cls:"red",title:function(n){return"Rispondi a "+n}},
+  bozza:{pri:1,tag:"Bozza pronta",cls:"y",title:function(n){return"Manda la bozza a "+n}},
+  sollecito:{pri:2,tag:"Sollecito",cls:"l",title:function(n){return"Sollecita "+n},next:"Sollecitato",plural:"solleciti",group:"Solleciti"},
+  chiusura:{pri:3,tag:"Chiusura",cls:"",title:function(n){return"Chiudi con "+n},next:"Chiuso senza risposta",plural:"chiusure",group:"Chiusure"},
+  primo:{pri:4,tag:"Primo messaggio",cls:"",title:function(n){return"Scrivi a "+n},next:"Scritto",plural:"primi messaggi",group:"Primi messaggi"}
+};
+function classify(r,t){
+  var s=r.stato,o={k:null,due:false,overdue:0,date:null,state:"other"};
+  if(s==="ha risposto"){o.k="rispondi";o.due=true;o.state="open";return o}
+  if(s==="bozza fatta"){o.k="bozza";o.due=true;o.state="open";return o}
+  if(s==="preventivo inviato"){o.state="open";o.info="Preventivo inviato. Aspetta la risposta: il preventivo vale 7 giorni.";return o}
+  if(s==="venduto"){o.state="open";o.info="Venduto. Chiedi l'acconto del 50% e registra il dominio a nome del cliente.";return o}
+  if(s==="chiuso senza risposta"||s==="no grazie"){o.state=s==="no grazie"?"no":"closed";return o}
+  if(s===""||s==="da scrivere"){o.k="primo";o.due=true;o.state="todo";return o}
+  if(s==="scritto"){
+    o.state="wait";
+    if(r.soll){o.date=r.soll;if(r.soll<=t){o.k="sollecito";o.due=true;o.overdue=Math.max(0,daysBetween(r.soll,t))}}
+    return o;
+  }
+  if(s==="sollecitato"){
+    o.state="wait";
+    if(r.chius){o.date=r.chius;if(r.chius<=t){o.k="chiusura";o.due=true;o.overdue=Math.max(0,daysBetween(r.chius,t))}}
+    return o;
+  }
+  o.state="unknown";return o;
+}
+function cmp(a,b){
+  var pa=STEP[a.k].pri,pb=STEP[b.k].pri;if(pa!==pb)return pa-pb;
+  if(a.overdue!==b.overdue)return b.overdue-a.overdue;
+  var sa=seg(a)||"z",sb=seg(b)||"z";if(sa!==sb)return sa<sb?-1:1;
+  return a.name.localeCompare(b.name,"it");
+}
+
+/* ---- stato della pagina ---- */
+var S={items:[],loadedAt:null,err:null,sent:{},more:{},loading:false};
+try{S.sent=JSON.parse(lsGet(K.sent)||"{}")||{}}catch(e){S.sent={}}
+function saveSent(){
+  var cut=Date.now()-7*864e5;for(var k in S.sent)if(S.sent[k]<cut)delete S.sent[k];
+  lsSet(K.sent,JSON.stringify(S.sent));
+}
+function skey(r){return r.name+"|"+r.k}
+function csvUrl(){return CONFIG.csv||lsGet(K.csv)||""}
+function sheetUrl(){return CONFIG.sheet||lsGet(K.sheet)||""}
+function live(msg){var l=document.getElementById("live");if(l)l.textContent=msg}
+
+function build(){
+  var t=todayISO(),all=S.items.map(function(r){var c=classify(r,t);for(var k in c)r[k]=c[k];return r});
+  var due=all.filter(function(r){return r.due}).sort(cmp);
+  var m={t:t,all:all,due:due,
+    todo:due.filter(function(r){return !S.sent[skey(r)]}),
+    sent:due.filter(function(r){return S.sent[skey(r)]}),
+    open:all.filter(function(r){return r.state==="open"&&!r.due}),
+    wait:all.filter(function(r){return r.state==="wait"&&!r.due}),
+    unknown:all.filter(function(r){return r.state==="unknown"}),
+    closed:all.filter(function(r){return r.state==="closed"}).length,
+    no:all.filter(function(r){return r.state==="no"}).length,
+    sold:all.filter(function(r){return r.stato==="venduto"}).length};
+  return m;
+}
+
+/* ---- azioni ---- */
+function copyText(text,btn,sel){
+  var label=btn.textContent;
+  function ok(){btn.textContent="Copiato";setTimeout(function(){btn.textContent=label},1600)}
+  function fb(){try{if(sel){var g=document.createRange();g.selectNodeContents(sel);var s=getSelection();s.removeAllRanges();s.addRange(g)}}catch(e){}btn.textContent="Selezionato, copialo a mano";setTimeout(function(){btn.textContent=label},2600)}
+  try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(ok,fb);return}}catch(e){}
+  fb();
+}
+function markSent(r){S.sent[skey(r)]=Date.now();saveSent();render();live(r.name+" segnato come inviato")}
+function undoSent(r){delete S.sent[skey(r)];saveSent();render()}
+
+function buttons(r,small,selEl){
+  var text=r.k&&textFor(r,r.k),link=waLink(r,text),kids=[];
+  var cls=small?" s":"";
+  if(link)kids.push(h("a",{class:"btn go"+cls,href:link,target:"_blank",rel:"noopener",text:"Apri WhatsApp"}));
+  else kids.push(h("span",{class:"tag",text:"Nessun numero WhatsApp"}));
+  if(text){var cb=h("button",{class:"btn"+cls,type:"button",text:"Copia messaggio"});cb.addEventListener("click",function(){copyText(text,cb,selEl&&selEl())});kids.push(cb)}
+  if(STEP[r.k]&&STEP[r.k].next&&link)kids.push(h("button",{class:"btn"+cls,type:"button",text:"Inviato",onclick:function(){markSent(r)}}));
+  return kids;
+}
+
+/* ---- disegno ---- */
+function hero(m){
+  var r=m.todo[0],n=m.todo.length;
+  var urgent=m.todo.some(function(x){return x.k==="rispondi"||x.overdue>0});
+  var bcls=n===0?"g":(urgent?"":"y");
+  var box=h("section",{class:"sign","aria-label":"Prossimo passo"});
+  box.appendChild(h("div",{class:"bul "+bcls,text:String(n),role:"img","aria-label":n+" passi da fare oggi"}));
+  if(!r){
+    box.appendChild(h("h1",{text:m.sent.length?"Tutto inviato, aggiorna il foglio":"Per oggi hai finito"}));
+    var nx=nextDay(m);
+    box.appendChild(h("p",{class:"hint"},[nx?("Prossimo passo: "+nx.what+", "+fmtLong(nx.date)+"."):"Non c'è altro in programma."]));
+    return box;
+  }
+  var S_=STEP[r.k];
+  box.appendChild(h("h1",{text:S_.title(r.name)}));
+  var meta=h("div",{class:"meta"},[h("span",{class:"tag "+S_.cls,text:S_.tag})]);
+  if(r.overdue>0)meta.appendChild(h("span",{class:"tag red",text:"In ritardo di "+r.overdue+(r.overdue===1?" giorno":" giorni")}));
+  if(seg(r))meta.appendChild(h("span",{text:SEGNAME[seg(r)]}));
+  if(r.phone)meta.appendChild(h("span",{class:"ph",text:r.phone}));
+  box.appendChild(meta);
+  var text=textFor(r,r.k),pre=null;
+  if(text){pre=h("div",{class:"msg",text:text});box.appendChild(pre)}
+  var hint=null;
+  if(r.k==="rispondi")hint=["Incolla la risposta nella chat con Claude: prepara la bozza e il preventivo. Poi cambia lo stato in ",h("b",{text:"Bozza fatta"}),"."];
+  else if(r.k==="bozza")hint=["Manda il link della bozza e il preventivo. Poi cambia lo stato in ",h("b",{text:"Preventivo inviato"}),"."];
+  else if(!text)hint=["Per questa attività non c'è un testo pronto: scrivi a mano."];
+  else hint=["Dopo l'invio premi Inviato e cambia lo stato nel foglio in ",h("b",{text:S_.next}),"."];
+  box.appendChild(h("p",{class:"hint"},hint));
+  box.appendChild(h("div",{class:"act"},buttons(r,false,function(){return pre})));
+  return box;
+}
+function nextDay(m){
+  var d=m.wait.filter(function(r){return r.date}).sort(function(a,b){return a.date<b.date?-1:1})[0];
+  if(!d)return null;
+  var cnt=m.wait.filter(function(r){return r.date===d.date}).length;
+  var what=d.stato==="scritto"?(cnt===1?"1 sollecito":cnt+" solleciti"):(cnt===1?"1 chiusura":cnt+" chiusure");
+  return{date:d.date,what:what};
+}
+function summary(m){
+  var by={};m.todo.forEach(function(r){by[r.k]=(by[r.k]||0)+1});
+  var parts=[];
+  if(by.rispondi)parts.push(by.rispondi+(by.rispondi===1?" risposta da gestire":" risposte da gestire"));
+  if(by.bozza)parts.push(by.bozza+(by.bozza===1?" bozza da mandare":" bozze da mandare"));
+  ["sollecito","chiusura","primo"].forEach(function(k){if(by[k])parts.push(by[k]+" "+(by[k]===1?{sollecito:"sollecito",chiusura:"chiusura",primo:"primo messaggio"}[k]:STEP[k].plural))});
+  var p=h("p",{class:"sum"});
+  if(!parts.length){p.appendChild(document.createTextNode(m.wait.length+" attività in attesa."));return p}
+  p.appendChild(document.createTextNode("Da fare oggi: "));
+  parts.forEach(function(s,i){var x=s.split(" ");p.appendChild(h("b",{text:x[0]}));p.appendChild(document.createTextNode(" "+x.slice(1).join(" ")+(i<parts.length-1?", ":".")))});
+  return p;
+}
+function strip(label,count,cls,note){
+  var s=h("div",{class:"strip"},[h("div",{class:"bul "+cls,text:String(count)}),h("h2",{text:label})]);
+  if(note)s.appendChild(h("span",{class:"note",text:note}));
+  return s;
+}
+function row(r,opts){
+  opts=opts||{};
+  var pre=null,text=r.k&&textFor(r,r.k);
+  var who=h("div",{class:"who"},[h("strong",{text:r.name}),h("span",{class:"ph",text:r.phone})]);
+  if(r.tipo)who.appendChild(h("span",{class:"tp",text:r.tipo}));
+  if(r.overdue>0)who.appendChild(h("span",{class:"tag red",text:"In ritardo di "+r.overdue+(r.overdue===1?" giorno":" giorni")}));
+  var el=h("div",{class:"row"},[who]);
+  if(!opts.noButtons)el.appendChild(h("div",{class:"acts"},buttons(r,true,function(){return pre})));
+  if(opts.what)el.appendChild(h("p",{class:"what",text:opts.what}));
+  if(text&&!opts.noText){pre=h("pre",{text:text});el.appendChild(h("details",null,[h("summary",{text:"Vedi il testo"}),pre]))}
+  return el;
+}
+function dueGroups(m){
+  var frag=document.createDocumentFragment();
+  var order=["rispondi","bozza","sollecito","chiusura","primo"];
+  order.forEach(function(k){
+    var list=m.todo.filter(function(r){return r.k===k});if(!list.length)return;
+    var label=k==="rispondi"?"Rispondi ora":(k==="bozza"?"Bozze da mandare":STEP[k].group);
+    var bc=k==="rispondi"?"":(k==="bozza"?"y":(k==="sollecito"?"l":"k"));
+    var note=STEP[k].next?("poi stato: "+STEP[k].next):"";
+    frag.appendChild(strip(label,list.length,bc,note));
+    var shown=S.more[k]?list:list.slice(0,CHUNK);
+    shown.forEach(function(r){
+      var opts={};
+      if(k==="rispondi")opts.what="Incolla la risposta nella chat con Claude. Poi cambia lo stato in Bozza fatta.";
+      if(k==="bozza")opts.what="Manda la bozza e il preventivo. Poi cambia lo stato in Preventivo inviato.";
+      frag.appendChild(row(r,opts));
+    });
+    if(list.length>shown.length){
+      frag.appendChild(h("p",{class:"more"},[h("button",{class:"btn s",type:"button",text:"Mostra altri "+(list.length-shown.length),onclick:function(){S.more[k]=true;render()}}),
+        h("span",{class:"hint",text:"  Dopo ogni gruppo di "+CHUNK+" fai una pausa di qualche minuto."})]));
+    }
+  });
+  return frag;
+}
+function sentBlock(m){
+  if(!m.sent.length)return null;
+  var frag=document.createDocumentFragment();
+  frag.appendChild(strip("Inviati: aggiorna il foglio",m.sent.length,"g","la pagina li toglie da sola"));
+  m.sent.forEach(function(r){
+    var el=h("div",{class:"row"},[h("div",{class:"who"},[h("strong",{text:r.name}),h("span",{class:"ph",text:"Cambia lo stato in "+STEP[r.k].next})]),
+      h("div",{class:"acts"},[h("button",{class:"btn s",type:"button",text:"Annulla",onclick:function(){undoSent(r)}})])]);
+    frag.appendChild(el);
+  });
+  return frag;
+}
+function openBlock(m){
+  if(!m.open.length)return null;
+  var frag=document.createDocumentFragment();
+  frag.appendChild(strip("Clienti in corso",m.open.length,"g"));
+  m.open.forEach(function(r){
+    var link=waLink(r,"");
+    var el=h("div",{class:"row"},[h("div",{class:"who"},[h("strong",{text:r.name}),h("span",{class:"tag "+(r.stato==="venduto"?"g":"y"),text:r.statoRaw}),h("span",{class:"ph",text:r.phone})]),
+      h("div",{class:"acts"},link?[h("a",{class:"btn go s",href:link,target:"_blank",rel:"noopener",text:"Apri chat"})]:[]),
+      h("p",{class:"what",text:r.info||""})]);
+    frag.appendChild(el);
+  });
+  return frag;
+}
+function waitBlock(m){
+  if(!m.wait.length)return null;
+  var dated={},undated=[];
+  m.wait.forEach(function(r){if(r.date){(dated[r.date]=dated[r.date]||[]).push(r)}else undated.push(r)});
+  var box=h("section",{class:"wait"});
+  box.appendChild(strip("In attesa",m.wait.length,"k"));
+  var d=h("details",null,[h("summary",{text:"Mostra l'elenco"})]);
+  Object.keys(dated).sort().forEach(function(date){
+    dated[date].forEach(function(r){
+      d.appendChild(h("div",{class:"ln"},[h("span",{text:r.name}),h("span",{text:(r.stato==="scritto"?"sollecito ":"chiusura ")+fmtShort(date)})]));
+    });
+  });
+  undated.forEach(function(r){d.appendChild(h("div",{class:"ln"},[h("span",{text:r.name}),h("span",{text:"nessuna data nel foglio"})]))});
+  box.appendChild(d);
+  return box;
+}
+function unknownBlock(m){
+  if(!m.unknown.length)return null;
+  var frag=document.createDocumentFragment();
+  frag.appendChild(strip("Stato da controllare",m.unknown.length,""));
+  m.unknown.forEach(function(r){frag.appendChild(h("div",{class:"row"},[h("div",{class:"who"},[h("strong",{text:r.name}),h("span",{class:"ph",text:"Stato nel foglio: "+(r.statoRaw||"vuoto")})])]))});
+  return frag;
+}
+function agenda(m){
+  var map={};
+  function add(date,kind,proj){var d=map[date]=map[date]||{date:date,l:{}};var k=kind+(proj?"p":"");d.l[k]=(d.l[k]||0)+1}
+  m.all.forEach(function(r){
+    if(r.state!=="wait"&&r.state!=="todo")return;
+    var wasWritten=r.stato==="scritto",isNew=r.state==="todo";
+    if(wasWritten&&r.soll&&r.soll>m.t)add(r.soll,"sollecito",false);
+    if(isNew&&r.soll&&r.soll>m.t)add(r.soll,"sollecito",true);
+    if(r.stato==="sollecitato"&&r.chius&&r.chius>m.t)add(r.chius,"chiusura",false);
+    if((wasWritten||isNew)&&r.chius&&r.chius>m.t)add(r.chius,"chiusura",true);
+  });
+  var list=Object.keys(map).sort().map(function(k){return map[k]});
+  var box=h("section",{class:"sticky"});
+  box.appendChild(strip("Prossimi giorni",list.length,"l"));
+  if(!list.length){box.appendChild(h("p",{class:"empty",text:"Niente in programma."}));return box}
+  var ul=h("ul",{class:"days"});
+  var W={sollecito:["sollecito","solleciti"],chiusura:["chiusura","chiusure"]};
+  list.slice(0,10).forEach(function(e){
+    var lines=h("div");
+    ["sollecito","chiusura"].forEach(function(kind){
+      [false,true].forEach(function(proj){
+        var n=e.l[kind+(proj?"p":"")];if(!n)return;
+        lines.appendChild(h("div",{class:proj?"pj":"",text:n+" "+W[kind][n===1?0:1]+(proj?" "+(kind==="chiusura"?(n===1?"prevista":"previste"):(n===1?"previsto":"previsti")):"")}));
+      });
+    });
+    ul.appendChild(h("li",null,[h("span",{class:"d",text:fmtShort(e.date)}),lines]));
+  });
+  box.appendChild(ul);
+  return box;
+}
+function footer(m){
+  var f=h("div",{class:"foot"});
+  f.appendChild(h("p",{text:"Chiusi senza risposta: "+m.closed+". Hanno detto no: "+m.no+". Venduti: "+m.sold+"."}));
+  var how=h("details",{class:"how"},[h("summary",{text:"Come funziona"}),
+    h("ol",null,[
+      h("li",{text:"Apri WhatsApp dal bottone, controlla il testo e premi invio."}),
+      h("li",{text:"Torna qui e premi Inviato: l'attività sparisce dalla lista."}),
+      h("li",{text:"Nel foglio cambia lo stato come ti dice la pagina. Entro pochi minuti la pagina lo legge e passa al passo dopo."}),
+      h("li",{text:"Percorso degli stati: Da scrivere, Scritto, Sollecitato, Chiuso senza risposta. Se qualcuno risponde: Ha risposto, Bozza fatta, Preventivo inviato, Venduto. Se dice di no: No grazie."})
+    ])]);
+  f.appendChild(how);
+  f.appendChild(h("p",null,[h("button",{class:"linkbtn",type:"button",text:"Cambia il link del foglio",onclick:function(){lsDel(K.csv);lsDel(K.sheet);lsDel(K.last);if(CONFIG.csv){return}S.items=[];render()}})]));
+  return f;
+}
+function statusBar(){
+  var t=S.loadedAt?("Foglio letto alle "+S.loadedAt.toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit",timeZone:"Europe/Rome"})):"Foglio non ancora letto";
+  var left=h("div",{class:"st"},[h("span",{class:"dot"+(S.err?" off":"")}),h("span",{text:t+(S.loading?", aggiorno...":"")})]);
+  var right=h("div",null,[h("button",{class:"linkbtn",type:"button",text:"Aggiorna ora",onclick:function(){load(true)}})]);
+  if(sheetUrl())right.appendChild(h("a",{href:sheetUrl(),target:"_blank",rel:"noopener",text:"Apri il foglio"}));
+  return h("div",{class:"bar"},[left,right]);
+}
+function setupView(msg){
+  var app=document.getElementById("app");app.textContent="";
+  var inp=h("input",{type:"url",id:"u",placeholder:"https://docs.google.com/spreadsheets/d/e/.../pub?output=csv","aria-label":"Link del foglio pubblicato in CSV",autocomplete:"off"});
+  var inp2=h("input",{type:"url",id:"u2",placeholder:"Link normale del foglio (facoltativo)","aria-label":"Link normale del foglio",autocomplete:"off"});
+  var err=h("p",{class:"err",text:msg||""});
+  var form=h("form",null,[inp,inp2,h("button",{class:"btn go",type:"submit",text:"Collega il foglio"})]);
+  form.addEventListener("submit",function(ev){
+    ev.preventDefault();var v=inp.value.trim();
+    if(!/^https:\/\/docs\.google\.com\/spreadsheets\//.test(v)||!/output=csv/.test(v)){err.textContent="Il link deve iniziare con https://docs.google.com/spreadsheets/ e finire con output=csv.";return}
+    lsSet(K.csv,v);var v2=inp2.value.trim();if(/^https:\/\/docs\.google\.com\/spreadsheets\//.test(v2))lsSet(K.sheet,v2);
+    start();
+  });
+  app.appendChild(h("div",{class:"setup"},[
+    h("h1",{text:"Collega il foglio dei contatti"}),
+    h("p",{text:"La console legge i contatti da un Google Sheet pubblicato sul web e calcola da sola il prossimo passo."}),
+    h("ol",null,[
+      h("li",{text:"Apri il foglio e vai su File, Condividi, Pubblica sul web."}),
+      h("li",{text:"Scegli la scheda Console e il formato Valori separati da virgola (.csv)."}),
+      h("li",{text:"Premi Pubblica, copia il link e incollalo qui sotto."})]),
+    form,err,
+    h("p",{class:"hint",text:"Il link resta in questo browser. Per averlo su ogni dispositivo, scrivilo in CONFIG.csv all'inizio dello script di questo file."})
+  ]));
+}
+function render(){
+  if(!csvUrl()){setupView();return}
+  var app=document.getElementById("app");app.textContent="";
+  var m=build();
+  document.title=(m.todo.length?"("+m.todo.length+") ":"")+"Console invii";
+  app.appendChild(statusBar());
+  if(S.err)app.appendChild(h("p",{class:"banner",text:S.err}));
+  var main=h("main"),side=h("aside");
+  main.appendChild(hero(m));main.appendChild(summary(m));
+  [dueGroups(m),sentBlock(m),openBlock(m),waitBlock(m),unknownBlock(m)].forEach(function(b){if(b)main.appendChild(b)});
+  main.appendChild(footer(m));
+  side.appendChild(agenda(m));
+  app.appendChild(h("div",{class:"layout"},[main,side]));
+}
+
+/* ---- lettura del foglio ---- */
+function load(manual){
+  var u=csvUrl();if(!u||S.loading)return Promise.resolve();
+  S.loading=true;if(manual)render();
+  var sep=u.indexOf("?")>-1?"&":"?";
+  return fetch(u+sep+"t="+Date.now(),{cache:"no-store"}).then(function(r){
+    if(!r.ok)throw new Error("http "+r.status);return r.text();
+  }).then(function(txt){
+    if(txt.trim().charAt(0)==="<")throw new Error("html");
+    var items=toItems(txt);if(!items.length)throw new Error("vuoto");
+    S.items=items;S.err=null;S.loadedAt=new Date();lsSet(K.last,txt);
+  }).catch(function(e){
+    S.err=(e&&e.message==="html")?"Il foglio non è pubblicato come CSV. Ripeti File, Condividi, Pubblica sul web e scegli il formato .csv.":
+      "Non riesco a leggere il foglio adesso. Sto mostrando l'ultima lettura riuscita"+(S.loadedAt?"":", se c'è")+".";
+  }).then(function(){S.loading=false;render()});
+}
+function start(){
+  var last=lsGet(K.last);
+  if(last){try{S.items=toItems(last)}catch(e){}}
+  render();load(false);
+}
+document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible"){load(false)}});
+setInterval(function(){if(csvUrl()&&document.visibilityState==="visible")load(false)},REFRESH_MS);
+start();
+})();
+</script>
+</body>
+</html>
